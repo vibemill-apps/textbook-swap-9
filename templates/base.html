@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}BookBex - Peer Textbook Rental{% endblock %}</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Courier New', monospace;
+            background: #f7f5f0;
+            color: #2c2c2c;
+            line-height: 1.5;
+        }
+        nav {
+            background: #ffffff;
+            border-bottom: 3px solid #d4a373;
+            padding: 0.8rem 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+        nav .logo a {
+            font-size: 1.6rem;
+            font-weight: bold;
+            text-decoration: none;
+            color: #3a5a40;
+        }
+        nav .logo span { color: #d4a373; }
+        nav .auth-links a, nav .auth-links form {
+            margin-left: 1rem;
+            color: #3a5a40;
+            text-decoration: none;
+            font-size: 1rem;
+        }
+        nav .auth-links a:hover { text-decoration: underline; }
+        nav .auth-links form { display: inline; }
+        nav .auth-links form button {
+            background: none;
+            border: none;
+            color: #3a5a40;
+            font-family: inherit;
+            font-size: 1rem;
+            cursor: pointer;
+        }
+        .flash-messages {
+            max-width: 900px;
+            margin: 1rem auto;
+            padding: 0 1rem;
+        }
+        .flash {
+            padding: 0.6rem 1rem;
+            border-radius: 4px;
+            margin-bottom: 0.5rem;
+            font-size: 0.95rem;
+            border: 1px solid;
+        }
+        .flash.success { background: #e9f5e9; border-color: #3a5a40; color: #2c2c2c; }
+        .flash.info { background: #e0f0ff; border-color: #6c91b3; color: #2c2c2c; }
+        .flash.danger { background: #ffe0e0; border-color: #c93c3c; color: #2c2c2c; }
+        .flash.warning { background: #fff3cd; border-color: #d4a373; color: #2c2c2c; }
+        .container {
+            max-width: 1100px;
+            margin: 1.5rem auto;
+            padding: 0 1rem;
+        }
+        footer {
+            text-align: center;
+            padding: 2rem 1rem;
+            color: #6b6b6b;
+            font-size: 0.85rem;
+            border-top: 1px solid #ddd;
+            margin-top: 3rem;
+        }
+        h1, h2, h3 { font-weight: normal; }
+        a { color: #3a5a40; }
+        button, .button {
+            background: #d4a373;
+            color: #fff;
+            border: none;
+            padding: 0.5rem 1rem;
+            font-family: inherit;
+            font-size: 1rem;
+            cursor: pointer;
+            border-radius: 3px;
+            text-decoration: none;
+            display: inline-block;
+        }
+        button:hover, .button:hover { background: #b5835a; }
+        input, textarea, select {
+            width: 100%;
+            padding: 0.5rem;
+            border: 1px solid #ccc;
+            border-radius: 3px;
+            font-family: inherit;
+            margin-bottom: 1rem;
+        }
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+        .card {
+            background: #fff;
+            border: 1px solid #e0d6c8;
+            border-radius: 6px;
+            padding: 1rem;
+            transition: box-shadow 0.2s;
+        }
+        .card:hover { box-shadow: 0 4px 12px rgba(0,0,0,0.08); }
+        .card .title { font-size: 1.1rem; font-weight: bold; margin-bottom: 0.3rem; }
+        .card .meta { color: #6b6b6b; font-size: 0.9rem; margin-bottom: 0.5rem; }
+        .card .price { font-size: 1.1rem; color: #3a5a40; font-weight: bold; }
+        .card .location { font-size: 0.9rem; color: #6b6b6b; }
+        .card img {
+            width: 100%;
+            height: 180px;
+            object-fit: cover;
+            border-radius: 4px;
+            margin-bottom: 0.6rem;
+        }
+        .tag {
+            background: #e8e4dc;
+            padding: 0.2rem 0.5rem;
+            border-radius: 3px;
+            font-size: 0.8rem;
+            display: inline-block;
+            margin-right: 0.3rem;
+        }
+        .filter-bar {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+            margin-bottom: 1.5rem;
+            align-items: center;
+        }
+        .filter-bar form {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+            align-items: center;
+            width: 100%;
+        }
+        .filter-bar input, .filter-bar select {
+            width: auto;
+            margin-bottom: 0;
+        }
+        .filter-bar input[type="text"] { flex: 1; min-width: 200px; }
+        .filter-bar button { margin-bottom: 0; }
+        .detail-img {
+            max-width: 400px;
+            width: 100%;
+            border-radius: 6px;
+            margin-bottom: 1rem;
+        }
+        .detail-info { max-width: 600px; }
+        .interest-list {
+            margin-top: 1.5rem;
+            background: #faf8f5;
+            padding: 1rem;
+            border-radius: 6px;
+        }
+        .interest-item { margin-bottom: 0.5rem; border-bottom: 1px solid #eee; padding-bottom: 0.5rem; }
+    </style>
+</head>
+<body>
+    <nav>
+        <div class="logo">
+            <a href="{{ url_for('index') }}">Book<span>Bex</span></a>
+        </div>
+        <div class="auth-links">
+            {% if current_user.is_authenticated %}
+                <span>Hi, {{ current_user.username }} ({{ current_user.tokens }} tokens)</span>
+                <a href="{{ url_for('post_item') }}">+ List a Book</a>
+                <form method="POST" action="{{ url_for('logout') }}" style="display:inline;">
+                    <button type="submit">Logout</button>
+                </form>
+            {% else %}
+                <a href="{{ url_for('login') }}">Login</a>
+                <a href="{{ url_for('register') }}">Register</a>
+            {% endif %}
+        </div>
+    </nav>
+
+    <div class="flash-messages">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="flash {{ category }}">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+    </div>
+
+    <div class="container">
+        {% block content %}{% endblock %}
+    </div>
+
+    <footer>
+        <p>BookBex — Peer-to-peer textbook rentals for campus. No real money, just tokens &amp; trust.</p>
+    </footer>
+</body>
+</html>
+<!-- good enough -->
