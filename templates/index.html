@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}BookBex - Browse Textbooks{% endblock %}
+{% block content %}
+<h1>📚 Available Textbooks</h1>
+
+<div class="filter-bar">
+    <form method="GET" action="{{ url_for('index') }}">
+        <input type="text" name="q" placeholder="Search by title, author, course..." value="{{ query }}">
+        <select name="course">
+            <option value="">All Courses</option>
+            {% for c in courses %}
+                <option value="{{ c }}" {% if course_filter == c %}selected{% endif %}>{{ c }}</option>
+            {% endfor %}
+        </select>
+        <button type="submit">Filter</button>
+        {% if query or course_filter %}
+            <a href="{{ url_for('index') }}" class="button" style="background:#bbb;">Clear</a>
+        {% endif %}
+    </form>
+</div>
+
+{% if items %}
+<div class="grid">
+    {% for item in items %}
+    <a href="{{ url_for('item_detail', item_id=item.id) }}" style="text-decoration:none; color:inherit;">
+        <div class="card">
+            {% if item.image_filename %}
+                <img src="{{ url_for('static', filename='uploads/' + item.image_filename) }}" alt="{{ item.title }}">
+            {% else %}
+                <div style="height:180px; background:#e8e4dc; display:flex; align-items:center; justify-content:center; border-radius:4px; margin-bottom:0.6rem; color:#6b6b6b;">
+                    📖 No photo
+                </div>
+            {% endif %}
+            <div class="title">{{ item.title }}</div>
+            <div class="meta">{{ item.author }} · {{ item.course }}</div>
+            <div>
+                <span class="tag">{{ item.condition }}</span>
+                {% if item.is_rental %}<span class="tag">Rent</span>{% else %}<span class="tag">Buy</span>{% endif %}
+            </div>
+            <div class="price">{{ item.price }} tokens</div>
+            <div class="location">📍 {{ item.location }}</div>
+        </div>
+    </a>
+    {% endfor %}
+</div>
+{% else %}
+<p style="text-align:center; padding: 3rem 1rem; color: #6b6b6b;">No textbooks found. <a href="{{ url_for('post_item') }}">List one!</a></p>
+{% endif %}
+{% endblock %}
+<!-- idk -->
