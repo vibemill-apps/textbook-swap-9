@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}List a Textbook - BookBex{% endblock %}
+{% block content %}
+<h1>📖 List a Textbook</h1>
+<form method="POST" enctype="multipart/form-data">
+    <label for="title">Title *</label>
+    <input type="text" name="title" id="title" required>
+
+    <label for="author">Author</label>
+    <input type="text" name="author" id="author">
+
+    <label for="course">Course Code (e.g. MATH 126)</label>
+    <input type="text" name="course" id="course" placeholder="e.g. CSE 373">
+
+    <label for="description">Description</label>
+    <textarea name="description" id="description" rows="4" placeholder="Condition, edition, any notes..."></textarea>
+
+    <label for="price">Price (in tokens)</label>
+    <input type="number" name="price" id="price" step="0.01" min="0" value="10">
+
+    <label for="condition">Condition</label>
+    <select name="condition" id="condition">
+        <option value="Like New">Like New</option>
+        <option value="Very Good" selected>Very Good</option>
+        <option value="Good">Good</option>
+        <option value="Acceptable">Acceptable</option>
+        <option value="Poor">Poor</option>
+    </select>
+
+    <label for="is_rental">Listing Type</label>
+    <select name="is_rental" id="is_rental">
+        <option value="true" selected>For Rent</option>
+        <option value="false">For Sale</option>
+    </select>
+
+    <label for="location">Meetup Location (campus building)</label>
+    <input type="text" name="location" id="location" placeholder="e.g. Odegaard Library" value="Main Library">
+
+    <label for="image">Upload Photo (optional)</label>
+    <input type="file" name="image" id="image" accept="image/png,image/jpeg,image/gif">
+
+    <button type="submit">List Book</button>
+</form>
+<p style="margin-top:1rem;"><a href="{{ url_for('index') }}">← Back to listings</a></p>
+{% endblock %}
