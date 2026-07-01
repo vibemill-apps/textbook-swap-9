@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block title %}{{ item.title }} - BookBex{% endblock %}
+{% block content %}
+<div style="display:flex; flex-wrap:wrap; gap:2rem;">
+    <div style="flex:1; min-width:280px;">
+        {% if item.image_filename %}
+            <img class="detail-img" src="{{ url_for('static', filename='uploads/' + item.image_filename) }}" alt="{{ item.title }}">
+        {% else %}
+            <div class="detail-img" style="background:#e8e4dc; display:flex; align-items:center; justify-content:center; height:300px; color:#6b6b6b; border-radius:6px;">📖 No photo uploaded</div>
+        {% endif %}
+    </div>
+    <div class="detail-info" style="flex:1; min-width:280px;">
+        <h1>{{ item.title }}</h1>
+        <p style="color:#6b6b6b; font-size:1.1rem;">{{ item.author }}</p>
+        <p><strong>Course:</strong> {{ item.course }}</p>
+        <p><strong>Condition:</strong> {{ item.condition }}</p>
+        <p><strong>Location:</strong> 📍 {{ item.location }}</p>
+        <p><strong>Price:</strong> <span style="font-size:1.5rem; color:#3a5a40;">{{ item.price }} tokens</span></p>
+        <p><strong>Type:</strong> {% if item.is_rental %}Rent{% else %}Buy{% endif %}</p>
+        <p><strong>Status:</strong> 
+            {% if item.status == 'available' %}
+                <span style="color:#3a5a40;">Available</span>
+            {% else %}
+                <span style="color:#c93c3c;">{{ item.status|capitalize }}</span>
+            {% endif %}
+        </p>
+        <p>{{ item.description }}</p>
+        <p style="color:#6b6b6b; font-size:0.9rem;">Listed on {{ item.created_at.strftime('%b %d, %Y') }} by {{ item.owner.username }}</p>
+
+        {% if current_user.is_authenticated %}
+            {% if current_user.id == item.owner_id %}
+                {% if item.status == 'available' %}
+                <form method="POST" action="{{ url_for('mark_sold', item_id=item.id) }}" style="margin-top:1rem;">
+                    <button type="submit">✔ Mark as Sold / Rented</button>
+                </form>
+                {% endif %}
+            {% else %}
+                {% if item.status == 'available' %}
+                <form method="POST" action="{{ url_for('mark_interest', item_id=item.id) }}" style="margin-top:1rem;">
+                    <textarea name="message" rows="2" placeholder="Optional: send a message to the owner (e.g. 'I need this for CSE 373 this quarter')"></textarea>
+                    <button type="submit">I'm Interested!</button>
+                </form>
+                {% else %}
+                    <p style="margin-top:1rem; color:#6b6b6b;">This book is no longer available.</p>
+                {% endif %}
+            {% endif %}
+        {% else %}
+            <p style="margin-top:1rem;"><a href="{{ url_for('login') }}">Login</a> to express interest or list your own books.</p>
+        {% endif %}
+    </div>
+</div>
+
+{% if current_user.is_authenticated and interests %}
+<div class="interest-list">
+    <h2>Interested Users</h2>
+    {% for interest in interests %}
+    <div class="interest-item">
+        <strong>{{ interest.user.username }}</strong> <span style="color:#6b6b6b; font-size:0.85rem;">({{ interest.created_at.strftime('%b %d, %Y') }})</span><br>
+        {% if interest.message %}
+            <em>{{ interest.message }}</em>
+        {% endif %}
+    </div>
+    {% endfor %}
+</div>
+{% endif %}
+
+<p style="margin-top:2rem;"><a href="{{ url_for('index') }}">← Back to listings</a></p>
+{% endblock %}
